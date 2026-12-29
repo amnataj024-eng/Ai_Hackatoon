@@ -1,0 +1,37 @@
+name: RetailNova AI CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verify Python syntax
+        run: |
+          python -m py_compile app.py agents.py analytics.py rag.py
+
+      - name: Verify Knowledge Base & Data files
+        run: |
+          test -f Hackathon/orders.csv
+          test -f Hackathon/products.csv
+          test -f Hackathon/reviews.csv
+          test -d Hackathon/Knowledge_Base
+          echo "All data and policy files verified successfully."
